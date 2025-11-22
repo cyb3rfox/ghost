@@ -8,12 +8,11 @@ GHOST provides a controlled, repeatable method for testing EDR (Endpoint Detecti
 ## Components
 
 ### Core Scripts
-1. **ghost.ps1** - Original single-target WMI execution script
-2. **ghost-v2.ps1** - Enhanced multi-method execution engine
-3. **Invoke-GHOSTOrchestrator.ps1** - Multi-target orchestration controller
-4. **Start-GHOST.ps1** - Interactive setup and execution wrapper
-5. **run-ghost.ps1** - Helper script with user-friendly interface
-6. **run-ghost.bat** - Batch wrapper for CMD environments
+1. **ghost-v2.ps1** - Enhanced multi-method execution engine
+2. **Invoke-GHOSTOrchestrator.ps1** - Multi-target orchestration controller
+3. **Start-GHOST.ps1** - Interactive setup and execution wrapper
+4. **run-ghost.ps1** - Helper script with user-friendly interface
+5. **run-ghost.bat** - Batch wrapper for CMD environments
 
 ### Command Files
 1. **ghost-commands.txt** - Standard test suite with comprehensive coverage
@@ -52,7 +51,7 @@ GHOST provides a controlled, repeatable method for testing EDR (Endpoint Detecti
 ### Quick Start (Interactive)
 ```powershell
 # Interactive setup and execution
-.\Start-EDROrchestration.ps1 -Interactive
+.\Start-GHOST.ps1 -Interactive
 
 # This provides a menu-driven interface for:
 # - Creating target configurations
@@ -64,14 +63,14 @@ GHOST provides a controlled, repeatable method for testing EDR (Endpoint Detecti
 ### Orchestrated Multi-Target Testing
 ```powershell
 # 1. Create configuration file (interactive)
-.\Start-EDROrchestration.ps1 -Mode Setup
+.\Start-GHOST.ps1 -Mode Setup
 
 # 2. Or use the sample configuration
 Copy-Item targets-sample.json targets.json
 # Edit targets.json with your targets and credentials
 
 # 3. Run orchestrated tests
-.\Invoke-EDROrchestrator.ps1 -ConfigFile targets.json -EnablePivoting -Parallel
+.\Invoke-GHOSTOrchestrator.ps1 -ConfigFile targets.json -EnablePivoting -Parallel
 
 # 4. View HTML report (auto-generated)
 Start-Process edr-test-report-*.html
@@ -80,62 +79,18 @@ Start-Process edr-test-report-*.html
 ### Single Target Testing (Multiple Methods)
 ```powershell
 # Auto-detect best method
-.\edr-tester-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method Auto
+.\ghost-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method Auto
 
 # Use specific method - PowerShell Remoting
-.\edr-tester-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method PSRemoting
+.\ghost-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method PSRemoting
 
 # Use WinRS for legacy systems
-.\edr-tester-v2.ps1 -TargetComputer LEGACY01 -CommandFile edr-test-minimal.txt -Method WinRS
+.\ghost-v2.ps1 -TargetComputer LEGACY01 -CommandFile edr-test-minimal.txt -Method WinRS
 
 # Traditional WMI method
-.\edr-tester-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method WMI
+.\ghost-v2.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Method WMI
 ```
 
-### Basic Usage (Original)
-```powershell
-# With current credentials
-.\run-edr-test.ps1 -Target SERVER01 -TestFile edr-test-commands.txt
-
-# With specific credentials
-.\run-edr-test.ps1 -Target 192.168.1.100 -Username admin -Domain TESTLAB
-
-# Run advanced tests
-.\run-edr-test.ps1 -Target SERVER01 -Advanced
-
-# Run minimal tests
-.\run-edr-test.ps1 -Target SERVER01 -Minimal
-```
-
-### Direct Script Usage
-```powershell
-# With current credentials
-.\run-edr-test.ps1 -Target SERVER01 -TestFile edr-test-commands.txt
-
-# With specific credentials
-.\run-edr-test.ps1 -Target 192.168.1.100 -Username admin -Domain TESTLAB
-
-# Run advanced tests
-.\run-edr-test.ps1 -Target SERVER01 -Advanced
-
-# Run minimal tests
-.\run-edr-test.ps1 -Target SERVER01 -Minimal
-```
-
-### Direct Script Usage
-```powershell
-# Create credential object
-$cred = Get-Credential
-
-# Run tests
-.\edr-tester.ps1 -TargetComputer SERVER01 -CommandFile edr-test-commands.txt -Credential $cred -Verbose
-```
-
-### Batch Usage
-```batch
-run-edr-test.bat SERVER01 edr-test-commands.txt
-run-edr-test.bat 192.168.1.100 edr-test-minimal.txt admin password123
-```
 
 ## Configuration File Format
 
@@ -212,7 +167,7 @@ The orchestrator can automatically test discovered pivot targets:
 - **checkpoint [name]**: Create named checkpoint in log
 - **#**: Comment line (ignored)
 
-### File Transfer Commands (NEW)
+### File Transfer Commands
 - **upload [local_file] [remote_path]**: Upload file to remote system via UNC
   - Example: `upload C:\local\file.txt C:\Temp\uploaded.txt`
   - Example: `upload malware.exe C:\Windows\Temp\test.exe`
