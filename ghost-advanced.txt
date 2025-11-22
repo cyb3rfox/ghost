@@ -1,0 +1,246 @@
+# Advanced EDR Testing Commands
+# High-fidelity tests for sophisticated EDR detection
+
+checkpoint Advanced_Test_Suite_Start
+
+# ============================================
+# AMSI BYPASS DETECTION TESTS
+# ============================================
+log Testing AMSI bypass detection patterns
+
+# Check AMSI providers
+powershell Get-ChildItem -Path "HKLM:\SOFTWARE\Microsoft\AMSI\Providers" -Recurse
+sleep 2000
+
+# Test reflection usage
+powershell [System.Reflection.Assembly]::GetExecutingAssembly().Location
+sleep 1500
+
+checkpoint AMSI_Tests_Complete
+wait 2
+
+# ============================================
+# LIVING OFF THE LAND (LOLBAS)
+# ============================================
+log Testing LOLBAS patterns
+
+# Certutil abuse patterns
+cmd certutil -ping google.com
+sleep 2000
+
+# BITSAdmin patterns
+cmd bitsadmin /list /allusers /verbose
+sleep 2000
+
+# WMIC reconnaissance
+cmd wmic process get Caption,CommandLine,ProcessId
+sleep 3000
+cmd wmic service get Name,PathName,StartMode
+sleep 2000
+
+# Rundll32 enumeration
+powershell Get-Process rundll32 -ErrorAction SilentlyContinue
+sleep 1500
+
+checkpoint LOLBAS_Complete
+wait 3
+
+# ============================================
+# POWERSHELL SUSPICIOUS PATTERNS
+# ============================================
+log Testing PowerShell suspicious patterns
+
+# Execution policy check
+powershell Get-ExecutionPolicy -List
+sleep 1500
+
+# Download cradle patterns (without actual download)
+powershell '[System.Net.ServicePointManager]::SecurityProtocol'
+sleep 2000
+
+# Encoded command simulation (benign)
+powershell $text = 'Write-Host "Testing"'; $bytes = [System.Text.Encoding]::Unicode.GetBytes($text); [Convert]::ToBase64String($bytes)
+sleep 2000
+
+# Reflection and type acceleration
+powershell [System.Diagnostics.Process]::GetCurrentProcess().Id
+sleep 1500
+
+checkpoint PowerShell_Patterns_Complete
+wait 2
+
+# ============================================
+# WMI ABUSE PATTERNS
+# ============================================
+log Testing WMI abuse patterns
+
+# WMI namespace enumeration
+powershell Get-WmiObject -Namespace "root" -Class "__Namespace" | Select-Object Name
+sleep 3000
+
+# WMI process creation history
+cmd wmic process get CreationDate,Name,ProcessId,ParentProcessId
+sleep 2000
+
+# WMI event consumers
+powershell Get-WmiObject -Namespace root\subscription -Class __EventConsumer
+sleep 2000
+
+checkpoint WMI_Patterns_Complete
+
+# ============================================
+# ACTIVE DIRECTORY RECONNAISSANCE
+# ============================================
+log Testing AD reconnaissance patterns
+
+# Domain enumeration
+cmd nltest /domain_trusts
+sleep 2000
+cmd net group "Domain Computers" /domain
+sleep 2000
+
+# LDAP queries simulation
+powershell [System.DirectoryServices.ActiveDirectory.Domain]::GetCurrentDomain()
+sleep 2000
+
+checkpoint AD_Recon_Complete
+wait 2
+
+# ============================================
+# MEMORY ANALYSIS PATTERNS
+# ============================================
+log Testing memory analysis patterns
+
+# Process memory information
+powershell Get-Process | Select-Object Name,Id,WorkingSet,VirtualMemorySize
+sleep 2000
+
+# Handle enumeration
+cmd handle.exe -a -p explorer.exe
+sleep 2000
+
+# DLL enumeration
+powershell Get-Process -Name svchost | Select-Object -ExpandProperty Modules -ErrorAction SilentlyContinue
+sleep 2000
+
+checkpoint Memory_Analysis_Complete
+
+# ============================================
+# NETWORK TUNNELING DETECTION
+# ============================================
+log Testing network tunneling patterns
+
+# Check for proxy settings
+cmd netsh winhttp show proxy
+sleep 1500
+powershell Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+sleep 2000
+
+# SSH/RDP connections
+cmd qwinsta
+sleep 1500
+cmd query session
+sleep 1500
+
+checkpoint Tunneling_Detection_Complete
+wait 2
+
+# ============================================
+# CODE INJECTION PATTERNS
+# ============================================
+log Testing code injection detection patterns
+
+# Check for remote threads (benign query)
+powershell Get-Process | Where-Object {$_.Threads.Count -gt 50} | Select-Object Name,Id,ThreadCount
+sleep 2000
+
+# Process handle information
+cmd handle -p lsass.exe
+sleep 2000
+
+checkpoint Code_Injection_Patterns_Complete
+
+# ============================================
+# PRIVILEGE ESCALATION PATTERNS
+# ============================================
+log Testing privilege escalation patterns
+
+# Token privileges
+cmd whoami /priv
+sleep 2000
+
+# Service permissions
+cmd sc qc windefend
+sleep 1500
+cmd icacls "C:\Windows\System32"
+sleep 2000
+
+# UAC settings
+cmd reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v EnableLUA
+sleep 1500
+
+checkpoint Privilege_Escalation_Complete
+wait 2
+
+# ============================================
+# DATA STAGING PATTERNS
+# ============================================
+log Testing data staging patterns
+
+# Compression utilities
+cmd where 7z.exe
+sleep 1000
+cmd where rar.exe
+sleep 1000
+powershell Get-Command Compress-Archive
+sleep 1500
+
+# Archive enumeration
+cmd dir *.zip *.rar *.7z /s /b
+sleep 3000
+
+checkpoint Data_Staging_Complete
+
+# ============================================
+# BROWSER DATA ACCESS
+# ============================================
+log Testing browser data access patterns
+
+# Browser process check
+powershell Get-Process chrome,firefox,msedge,iexplore -ErrorAction SilentlyContinue
+sleep 2000
+
+# Browser profile locations
+cmd dir "%APPDATA%\Mozilla\Firefox\Profiles"
+sleep 1500
+cmd dir "%LOCALAPPDATA%\Google\Chrome\User Data"
+sleep 1500
+
+checkpoint Browser_Access_Complete
+wait 2
+
+# ============================================
+# SECURITY PRODUCT EVASION
+# ============================================
+log Testing security product evasion patterns
+
+# Defender exclusions
+powershell Get-MpPreference | Select-Object ExclusionPath,ExclusionProcess
+sleep 2000
+
+# Firewall rules
+cmd netsh advfirewall firewall show rule name=all
+sleep 3000
+
+checkpoint Security_Evasion_Complete
+
+# ============================================
+# FINAL VALIDATION
+# ============================================
+log Performing final validation
+
+cmd echo Advanced test completed at %date% %time%
+powershell Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+
+checkpoint Advanced_Suite_Complete
+log Advanced EDR testing completed successfully

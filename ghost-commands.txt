@@ -1,0 +1,200 @@
+# EDR Testing Commands
+# Format: [powershell|cmd] command OR control commands
+# Control commands: sleep [milliseconds], wait [seconds], log [message], checkpoint [name]
+
+# Initial checkpoint
+checkpoint Starting_EDR_Test_Suite
+
+# ============================================
+# RECONNAISSANCE COMMANDS
+# ============================================
+log Testing reconnaissance activities
+
+# System information gathering
+cmd systeminfo
+sleep 2000
+cmd whoami /all
+sleep 1500
+cmd net user
+sleep 1500
+cmd net group "Domain Admins" /domain
+wait 2
+
+# Network enumeration
+cmd ipconfig /all
+sleep 2000
+cmd arp -a
+sleep 1500
+cmd netstat -an
+sleep 1500
+cmd nslookup google.com
+wait 2
+
+checkpoint Reconnaissance_Complete
+
+# ============================================
+# PROCESS AND SERVICE ENUMERATION
+# ============================================
+log Testing process and service enumeration
+
+powershell Get-Process | Select-Object ProcessName,Id,Path | ConvertTo-Json
+sleep 3000
+cmd tasklist /v
+sleep 2000
+cmd sc query
+sleep 2000
+powershell Get-Service | Where-Object {$_.Status -eq 'Running'} | Select-Object Name,DisplayName
+
+checkpoint Process_Enumeration_Complete
+wait 3
+
+# ============================================
+# REGISTRY OPERATIONS
+# ============================================
+log Testing registry operations
+
+cmd reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+sleep 2000
+powershell Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'
+sleep 2000
+cmd reg query "HKLM\SYSTEM\CurrentControlSet\Services"
+wait 2
+
+checkpoint Registry_Operations_Complete
+
+# ============================================
+# FILE SYSTEM OPERATIONS
+# ============================================
+log Testing file system operations
+
+# Directory listing
+cmd dir C:\Users
+sleep 2000
+powershell Get-ChildItem -Path C:\ -Force
+sleep 2000
+cmd dir %TEMP%
+sleep 1500
+
+# File operations (non-destructive)
+powershell Test-Path C:\Windows\System32\calc.exe
+sleep 1500
+cmd where notepad.exe
+sleep 1500
+
+checkpoint File_Operations_Complete
+wait 3
+
+# ============================================
+# PERSISTENCE MECHANISMS (Detection Only)
+# ============================================
+log Testing persistence mechanism detection
+
+# Scheduled tasks
+cmd schtasks /query /fo LIST
+sleep 3000
+powershell Get-ScheduledTask | Select-Object TaskName,State,TaskPath
+
+# WMI persistence check
+powershell Get-WmiObject -Class __FilterToConsumerBinding -Namespace root\subscription
+sleep 2000
+
+checkpoint Persistence_Check_Complete
+wait 2
+
+# ============================================
+# CREDENTIAL ACCESS PATTERNS
+# ============================================
+log Testing credential access patterns
+
+# Check for credential stores (non-invasive)
+cmd cmdkey /list
+sleep 2000
+powershell Get-Process lsass | Select-Object Id,ProcessName
+sleep 2000
+
+checkpoint Credential_Patterns_Complete
+
+# ============================================
+# NETWORK ACTIVITY PATTERNS
+# ============================================
+log Testing network activity patterns
+
+# DNS queries
+cmd nslookup 8.8.8.8
+sleep 1500
+cmd nslookup microsoft.com
+sleep 1500
+powershell Test-NetConnection -ComputerName google.com -Port 443
+
+# Check listening ports
+cmd netstat -ano | findstr LISTENING
+sleep 2000
+
+checkpoint Network_Patterns_Complete
+wait 3
+
+# ============================================
+# SECURITY SOFTWARE DETECTION
+# ============================================
+log Detecting security software
+
+powershell Get-Process | Where-Object {$_.ProcessName -match 'defender|antivirus|edr|endpoint'}
+sleep 2000
+cmd sc query windefend
+sleep 1500
+powershell Get-MpComputerStatus
+
+checkpoint Security_Software_Detection_Complete
+
+# ============================================
+# WINDOWS EVENT LOG QUERIES
+# ============================================
+log Testing event log queries
+
+powershell Get-EventLog -LogName System -Newest 10 | Select-Object TimeGenerated,EntryType,Message
+sleep 3000
+cmd wevtutil qe Security /c:5 /f:text
+sleep 2000
+
+checkpoint Event_Log_Queries_Complete
+
+# ============================================
+# DEFENSE EVASION PATTERNS
+# ============================================
+log Testing defense evasion patterns
+
+# Check for alternate data streams
+cmd dir /r C:\Windows\Temp
+sleep 2000
+
+# Process tree information
+powershell Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name
+sleep 2000
+
+checkpoint Defense_Evasion_Patterns_Complete
+wait 2
+
+# ============================================
+# LATERAL MOVEMENT PREPARATION
+# ============================================
+log Testing lateral movement preparation patterns
+
+# Network shares enumeration
+cmd net share
+sleep 1500
+cmd net view
+sleep 2000
+powershell Get-SmbShare
+
+checkpoint Lateral_Movement_Prep_Complete
+
+# ============================================
+# CLEANUP AND FINAL CHECKS
+# ============================================
+log Performing final checks
+
+cmd echo Test completed at %date% %time%
+sleep 1000
+
+checkpoint Test_Suite_Complete
+log EDR testing suite execution finished

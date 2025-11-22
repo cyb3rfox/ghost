@@ -1,0 +1,115 @@
+{
+  "targets": [
+    {
+      "hostname": "DC01",
+      "group": "domain-controllers",
+      "credential": "domain-admin",
+      "method": "PSRemoting",
+      "commandFile": "edr-test-minimal.txt",
+      "tags": ["critical", "tier0"]
+    },
+    {
+      "hostname": "WEB01",
+      "group": "web-servers",
+      "credential": "local-admin",
+      "method": "WMI",
+      "commandFile": "edr-test-commands.txt",
+      "tags": ["dmz", "public-facing"]
+    },
+    {
+      "hostname": "WEB02",
+      "group": "web-servers",
+      "credential": "local-admin",
+      "method": "auto",
+      "commandFile": "edr-test-commands.txt",
+      "tags": ["dmz", "public-facing"]
+    },
+    {
+      "hostname": "DB01",
+      "group": "database-servers",
+      "credential": "sql-admin",
+      "method": "PSRemoting",
+      "commandFile": "edr-test-filetransfer.txt",
+      "tags": ["critical", "sensitive-data"]
+    },
+    {
+      "hostname": "WORKSTATION01",
+      "group": "workstations",
+      "credential": "default",
+      "method": "auto",
+      "commandFile": "edr-test-minimal.txt",
+      "tags": ["user-endpoint"]
+    },
+    {
+      "hostname": "WORKSTATION02",
+      "group": "workstations",
+      "credential": "default",
+      "method": "WinRS",
+      "commandFile": "edr-test-minimal.txt",
+      "tags": ["user-endpoint"]
+    },
+    {
+      "hostname": "APP01",
+      "group": "application-servers",
+      "credential": "app-admin",
+      "method": "auto",
+      "commandFile": "edr-test-advanced.txt",
+      "tags": ["tier1", "business-critical"]
+    }
+  ],
+  "credentials": {
+    "default": {
+      "username": "TESTLAB\\Administrator",
+      "password": "P@ssw0rd123!",
+      "description": "Default domain admin account"
+    },
+    "domain-admin": {
+      "username": "TESTLAB\\DomainAdmin",
+      "password": "D0m@1nAdm1n!",
+      "description": "Tier 0 domain admin"
+    },
+    "local-admin": {
+      "username": ".\\LocalAdmin",
+      "password": "L0c@lAdm1n!",
+      "description": "Local administrator account"
+    },
+    "sql-admin": {
+      "username": "TESTLAB\\SQLAdmin",
+      "password": "SQL@dm1n2024!",
+      "description": "SQL Server admin"
+    },
+    "app-admin": {
+      "username": "TESTLAB\\AppAdmin",
+      "password": "App@dm1n2024!",
+      "description": "Application server admin"
+    }
+  },
+  "settings": {
+    "parallel": false,
+    "throttleLimit": 5,
+    "enablePivoting": true,
+    "stopOnError": false,
+    "defaultTimeout": 30,
+    "retryAttempts": 2,
+    "logLevel": "INFO"
+  },
+  "schedule": {
+    "enabled": false,
+    "interval": "daily",
+    "time": "02:00",
+    "daysOfWeek": ["Monday", "Wednesday", "Friday"]
+  },
+  "notifications": {
+    "enabled": false,
+    "email": {
+      "to": ["security-team@company.com"],
+      "from": "edr-testing@company.com",
+      "smtp": "smtp.company.com",
+      "port": 25
+    },
+    "slack": {
+      "webhook": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+      "channel": "#security-alerts"
+    }
+  }
+}

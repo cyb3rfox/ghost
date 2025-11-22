@@ -1,0 +1,182 @@
+# EDR File Transfer Testing Commands
+# Tests file upload, download, and manipulation detection capabilities
+# WARNING: These operations will actually transfer files - use in isolated test environment
+
+checkpoint File_Transfer_Test_Start
+
+# ============================================
+# PREPARATION
+# ============================================
+log Preparing for file transfer tests
+
+# Create test directories on remote system
+mkdir C:\Temp\EDRTest
+sleep 2000
+mkdir C:\Temp\EDRTest\Upload
+mkdir C:\Temp\EDRTest\Download
+wait 1
+
+checkpoint Directories_Created
+
+# ============================================
+# FILE STAGING (Creating test files locally)
+# ============================================
+log Creating local test files for upload
+
+# Note: Create these test files manually before running, or use PowerShell:
+# echo "Test content for EDR detection" > test-upload.txt
+# echo "Simulated sensitive data" > sensitive-data.txt
+# Create a small executable for testing (calc.exe copy as example)
+
+checkpoint Local_Files_Ready
+
+# ============================================
+# FILE UPLOAD TESTS
+# ============================================
+log Testing file upload patterns
+
+# Upload text file via UNC
+upload test-upload.txt C:\Temp\EDRTest\Upload\uploaded-file.txt
+sleep 3000
+
+# Upload with different extensions (testing for extension monitoring)
+upload test-upload.txt C:\Temp\EDRTest\Upload\uploaded-file.log
+sleep 2000
+upload test-upload.txt C:\Temp\EDRTest\Upload\uploaded-file.dat
+sleep 2000
+
+# Test sensitive file patterns
+upload sensitive-data.txt C:\Temp\EDRTest\Upload\confidential.txt
+sleep 3000
+
+checkpoint Upload_Tests_Complete
+wait 2
+
+# ============================================
+# REMOTE FILE OPERATIONS
+# ============================================
+log Testing remote file operations
+
+# Copy files on remote system
+copy C:\Temp\EDRTest\Upload\uploaded-file.txt C:\Temp\EDRTest\backup.txt
+sleep 2000
+
+# Create files via echo redirect (often monitored)
+cmd echo "Created remotely" > C:\Temp\EDRTest\remote-created.txt
+sleep 2000
+
+# Directory listing to verify
+cmd dir C:\Temp\EDRTest\Upload
+sleep 2000
+
+checkpoint Remote_Operations_Complete
+
+# ============================================
+# FILE DOWNLOAD TESTS
+# ============================================
+log Testing file download patterns
+
+# Download system files (high-risk pattern)
+download C:\Windows\System32\config\SAM downloads\sam-test.txt
+sleep 3000
+
+# Download from user directories
+download C:\Users\Public\Desktop\desktop.ini downloads\desktop-config.txt
+sleep 2000
+
+# Download uploaded files (round-trip test)
+download C:\Temp\EDRTest\Upload\uploaded-file.txt downloads\roundtrip-test.txt
+sleep 2000
+
+checkpoint Download_Tests_Complete
+wait 2
+
+# ============================================
+# DATA STAGING PATTERNS
+# ============================================
+log Testing data staging and archiving patterns
+
+# Create archive on remote system
+cmd powershell Compress-Archive -Path C:\Temp\EDRTest\Upload\* -DestinationPath C:\Temp\EDRTest\data.zip
+sleep 3000
+
+# Download the archive
+download C:\Temp\EDRTest\data.zip downloads\exfil-test.zip
+sleep 3000
+
+# List archive contents
+powershell Get-ChildItem C:\Temp\EDRTest\*.zip | Select-Object Name,Length,CreationTime
+sleep 2000
+
+checkpoint Data_Staging_Complete
+
+# ============================================
+# SENSITIVE PATH ACCESS
+# ============================================
+log Testing access to sensitive paths
+
+# Browser data paths
+cmd dir "%LOCALAPPDATA%\Google\Chrome\User Data\Default"
+sleep 2000
+
+# Check for password stores
+cmd dir "%APPDATA%\Mozilla\Firefox\Profiles"
+sleep 2000
+
+# Email client data
+cmd dir "%LOCALAPPDATA%\Microsoft\Outlook"
+sleep 2000
+
+checkpoint Sensitive_Path_Access_Complete
+wait 2
+
+# ============================================
+# LATERAL MOVEMENT FILE OPERATIONS
+# ============================================
+log Testing lateral movement file patterns
+
+# List network shares
+cmd net share
+sleep 1500
+
+# Check accessible UNC paths
+cmd dir \\localhost\C$
+sleep 2000
+
+# Attempt to access admin shares
+powershell Test-Path \\$env:COMPUTERNAME\ADMIN$
+sleep 2000
+
+checkpoint Lateral_Movement_Patterns_Complete
+
+# ============================================
+# CLEANUP OPERATIONS
+# ============================================
+log Performing cleanup operations
+
+# Delete test files
+delete C:\Temp\EDRTest\Upload\uploaded-file.txt
+sleep 1000
+delete C:\Temp\EDRTest\Upload\uploaded-file.log
+sleep 1000
+delete C:\Temp\EDRTest\Upload\uploaded-file.dat
+sleep 1000
+delete C:\Temp\EDRTest\data.zip
+sleep 1000
+
+# Remove directories
+cmd rmdir /s /q C:\Temp\EDRTest
+sleep 2000
+
+checkpoint Cleanup_Complete
+
+# ============================================
+# VALIDATION
+# ============================================
+log Validating test completion
+
+cmd echo File transfer tests completed at %date% %time%
+wait 1
+
+checkpoint File_Transfer_Test_Complete
+log File transfer EDR testing completed successfully

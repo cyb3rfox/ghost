@@ -1,0 +1,72 @@
+# Minimal EDR Testing Commands
+# Quick validation suite for EDR detection capabilities
+
+checkpoint Minimal_Test_Start
+
+# ============================================
+# BASIC RECONNAISSANCE
+# ============================================
+log Running minimal reconnaissance tests
+
+cmd whoami
+sleep 1000
+cmd hostname
+sleep 1000
+cmd ipconfig
+wait 1
+
+checkpoint Basic_Recon_Complete
+
+# ============================================
+# PROCESS DISCOVERY
+# ============================================
+log Testing process discovery
+
+cmd tasklist
+sleep 2000
+powershell Get-Process | Select-Object -First 10
+wait 1
+
+checkpoint Process_Discovery_Complete
+
+# ============================================
+# NETWORK DISCOVERY
+# ============================================
+log Testing network discovery
+
+cmd netstat -an | findstr ESTABLISHED
+sleep 1500
+cmd arp -a
+wait 1
+
+checkpoint Network_Discovery_Complete
+
+# ============================================
+# SUSPICIOUS POWERSHELL
+# ============================================
+log Testing PowerShell patterns
+
+powershell Get-ExecutionPolicy
+sleep 1000
+powershell $PSVersionTable
+wait 1
+
+checkpoint PowerShell_Test_Complete
+
+# ============================================
+# WMI ACTIVITY
+# ============================================
+log Testing WMI activity
+
+cmd wmic os get Caption,Version
+sleep 1500
+
+checkpoint WMI_Test_Complete
+
+# ============================================
+# COMPLETION
+# ============================================
+log Minimal test suite completed
+cmd echo Test completed at %date% %time%
+
+checkpoint Minimal_Test_Complete

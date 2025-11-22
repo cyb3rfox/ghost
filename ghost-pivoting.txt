@@ -1,0 +1,201 @@
+# EDR Pivoting and Lateral Movement Test Commands
+# Tests pivot discovery and lateral movement patterns
+
+checkpoint Pivot_Test_Start
+
+# ============================================
+# NETWORK DISCOVERY FOR PIVOTING
+# ============================================
+log Discovering potential pivot targets
+
+# ARP cache analysis
+cmd arp -a
+sleep 2000
+
+# Active connections
+cmd netstat -an | findstr ESTABLISHED
+sleep 2000
+
+# DNS cache
+cmd ipconfig /displaydns | findstr "Record Name"
+sleep 2000
+
+# Network neighborhood
+cmd net view
+sleep 3000
+
+# Domain computers
+cmd net view /domain
+sleep 2000
+
+checkpoint Network_Discovery_Complete
+
+# ============================================
+# PIVOT TARGET IDENTIFICATION
+# ============================================
+log Identifying pivot targets
+
+# Check for database servers (common pivot targets)
+powershell Test-NetConnection -ComputerName DB01 -Port 1433 -InformationLevel Quiet
+sleep 1000
+powershell Test-NetConnection -ComputerName DB02 -Port 1433 -InformationLevel Quiet
+sleep 1000
+
+# Check for web servers
+powershell Test-NetConnection -ComputerName WEB01 -Port 80 -InformationLevel Quiet
+sleep 1000
+powershell Test-NetConnection -ComputerName WEB02 -Port 443 -InformationLevel Quiet
+sleep 1000
+
+# Discover via WMI
+cmd wmic /node:"localhost" computersystem get domain,name
+sleep 2000
+
+# Mark discovered hosts for pivoting
+pivot DB01
+pivot WEB01
+pivot APP01
+
+checkpoint Pivot_Targets_Identified
+
+# ============================================
+# LATERAL MOVEMENT PREPARATION
+# ============================================
+log Preparing for lateral movement
+
+# Enumerate shares on discovered targets
+cmd net view \\DB01 2>nul
+sleep 2000
+cmd net view \\WEB01 2>nul
+sleep 2000
+
+# Check admin shares accessibility
+powershell Test-Path "\\DB01\C$"
+sleep 1000
+powershell Test-Path "\\WEB01\Admin$"
+sleep 1000
+
+# Cached credentials enumeration
+cmd cmdkey /list
+sleep 2000
+
+checkpoint Lateral_Prep_Complete
+wait 2
+
+# ============================================
+# SIMULATED LATERAL MOVEMENT
+# ============================================
+log Simulating lateral movement (non-destructive)
+
+# Remote process listing via WMI
+cmd wmic /node:"localhost" process list brief
+sleep 3000
+
+# Remote service enumeration
+cmd sc \\localhost query
+sleep 2000
+
+# Lateral command simulation (commented for safety)
+# lateral DB01 "whoami"
+# lateral WEB01 "hostname"
+
+checkpoint Lateral_Movement_Complete
+
+# ============================================
+# CREDENTIAL MATERIAL DISCOVERY
+# ============================================
+log Discovering credential material for pivoting
+
+# Search for connection strings
+cmd findstr /si "password" *.config *.xml 2>nul | findstr /i "connection"
+sleep 3000
+
+# Look for SSH keys
+cmd dir /s /b %USERPROFILE%\.ssh 2>nul
+sleep 2000
+
+# RDP connection history
+cmd reg query "HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client" /s
+sleep 2000
+
+checkpoint Credential_Discovery_Complete
+
+# ============================================
+# ADVANCED PIVOT DISCOVERY
+# ============================================
+log Advanced pivot discovery techniques
+
+# PowerShell remoting endpoints
+powershell Get-PSSessionConfiguration
+sleep 2000
+
+# WinRM listeners
+cmd winrm enumerate winrm/config/listener
+sleep 2000
+
+# Trust relationships
+cmd nltest /domain_trusts
+sleep 2000
+
+# LDAP query for computer objects
+powershell "([adsisearcher]'(objectClass=computer)').FindAll() | Select-Object -First 5"
+sleep 3000
+
+# Additional pivot targets from discovery
+pivot WORKSTATION05
+pivot FILESERVER01
+
+checkpoint Advanced_Discovery_Complete
+
+# ============================================
+# PIVOT CHAIN SIMULATION
+# ============================================
+log Simulating pivot chain (A -> B -> C)
+
+# First hop simulation
+log Simulating pivot from current host to DB01
+powershell Test-NetConnection -ComputerName DB01 -Port 445
+sleep 2000
+
+# Second hop simulation
+log Simulating pivot from DB01 to FILESERVER01
+# This would typically be: lateral DB01 "Test-NetConnection -ComputerName FILESERVER01 -Port 445"
+
+checkpoint Pivot_Chain_Complete
+
+# ============================================
+# NETWORK TUNNELING INDICATORS
+# ============================================
+log Checking for tunneling and proxy configurations
+
+# Check proxy settings
+cmd netsh winhttp show proxy
+sleep 1500
+
+# Check for SSH tunnels
+cmd netstat -an | findstr ":22"
+sleep 1500
+
+# Check for RDP tunnels
+cmd netstat -an | findstr ":3389"
+sleep 1500
+
+# Check for common tunnel ports
+cmd netstat -an | findstr ":1080 :8080 :3128"
+sleep 2000
+
+checkpoint Tunnel_Check_Complete
+
+# ============================================
+# CLEANUP AND VALIDATION
+# ============================================
+log Completing pivot and lateral movement tests
+
+cmd echo Pivot test completed at %date% %time%
+wait 1
+
+# Final discovered pivot summary
+log Discovered pivot targets: DB01, WEB01, APP01, WORKSTATION05, FILESERVER01
+
+checkpoint Pivot_Test_Complete
+log Pivoting and lateral movement testing completed
